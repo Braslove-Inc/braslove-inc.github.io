@@ -159,6 +159,12 @@ $('#mcSenha').onclick = async () => {
 };
 
 // ------------------------------------------------------------------ baixar o programa
+// novidades da versão (NOVIDADES.md do app): linhas com "- " viram lista
+function notasHtml(t){
+  const linhas = String(t || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const itens = linhas.filter(l => l.startsWith('- ')), resto = linhas.filter(l => !l.startsWith('- '));
+  return resto.map(l => `<p class="mut">${esc(l)}</p>`).join('') + (itens.length ? `<ul>${itens.map(l => `<li>${esc(l.slice(2))}</li>`).join('')}</ul>` : '');
+}
 async function renderBaixar(){
   const box = $('#baixarBox'); box.innerHTML = '<div class="vazio">Carregando…</div>';
   const {data, error} = await sb.from('versoes').select('*').order('publicado_em', {ascending: false}).limit(1);
@@ -174,7 +180,7 @@ async function renderBaixar(){
       <li>Siga o assistente. Não precisa de senha de administrador do computador.</li>
       <li>No fim, o instalador baixa o navegador usado para ler o Aboss (precisa de internet).</li>
       <li>Abra o Braslove e entre com o mesmo e-mail e senha deste site.</li></ol>
-    ${v.notas ? `<p class="mut">${esc(v.notas)}</p>` : ''}`;
+    ${v.notas ? `<div class="novidades"><h3>O que há de novo</h3>${notasHtml(v.notas)}</div>` : ''}`;
   $('#bxOk').onclick = () => baixarInstalador(v);
 }
 async function baixarInstalador(v){
